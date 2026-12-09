@@ -9,7 +9,8 @@ export function unlock() {
   const AC = window.AudioContext || window.webkitAudioContext
   if (!AC) return null
   if (!ctx) ctx = new AC()
-  if (ctx.state === 'suspended') ctx.resume().catch(() => {})
+  if (ctx.state === 'suspended') ctx.resume().then(() => ambience(wantRain), () => {})
+  else ambience(wantRain)
   return ctx
 }
 
@@ -77,3 +78,58 @@ export function chime() {
   tone(784, 0, 0.35, 0.03, 'triangle')
   tone(1175, 0, 0.45, 0.022, 'triangle', 0.07)
 }
+
+// Pluie de fond : un souffle filtré et quelques gouttes au hasard, très bas.
+// app.js dit à chaque carte si on la veut ; elle attend le déblocage et suit le muet.
+let wantRain = false
+let rain = null
+export function ambience(on) {
+  wantRain = on
+  if (!ctx) return
+  const t = ctx.currentTime
+  if (on && ready() && !rain) {
+    const out = ctx.createGain()
+    out.gain.value = 0
+    out.connect(ctx.destination)
+    const buf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate)
+    const d = buf.getChannelData(0)
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
+    const src = ctx.createBufferSource()
+    const f = ctx.createBiquadFilter()
+    src.buffer = buf
+    src.loop = true
+    f.type = 'bandpass'
+    f.frequency.value = 1400
+    f.Q.value = 0.4
+    src.connect(f).connect(out)
+    src.start(t)
+    const r = rain = { out, src, timer: 0 }
+    const drop = () => {
+      const t0 = ctx.currentTime
+      const o = ctx.createOscillator()
+      const g = ctx.createGain()
+      o.frequency.setValueAtTime(1800 + Math.random() * 2200, t0)
+      o.frequency.exponentialRampToValueAtTime(600, t0 + 0.05)
+      g.gain.setValueAtTime(0.0001, t0)
+      g.gain.exponentialRampToValueAtTime(0.1 + Math.random() * 0.15, t0 + 0.004)
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.06)
+      o.connect(g).connect(out)
+      o.start(t0)
+      o.stop(t0 + 0.08)
+      r.timer = setTimeout(drop, 120 + Math.random() * 700)
+    }
+    drop()
+    out.gain.linearRampToValueAtTime(0.035, t + 1.5)
+  } else if (rain && !(on && ready())) {
+    // Fondu de sortie, puis on arrête tout pour ne rien laisser tourner.
+    const r = rain
+    rain = null
+    clearTimeout(r.timer)
+    r.out.gain.cancelScheduledValues(t)
+    r.out.gain.setValueAtTime(r.out.gain.value, t)
+    r.out.gain.linearRampToValueAtTime(0, t + 1)
+    r.src.stop(t + 1.1)
+  }
+}
+// Rejoue la décision de la carte quand le son se débloque ou quand on coupe / remet le son.
+window.addEventListener('cinq-heures:muet', () => ambience(wantRain))

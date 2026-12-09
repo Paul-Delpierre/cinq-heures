@@ -239,7 +239,33 @@ const RENDER = {}
 
 RENDER.cover = (card, c) => {
   const el = h('div', 'cover')
-  el.append(art(desk({ pose: 'idle', icon: 'zzz', phase: card.phase ?? 'nuit', weather: card.weather ?? 'clair', isLead: true }), 'cover-room', 'Le petit Claude dort à son bureau, la nuit'))
+  // Secret : trois petits coups sur le bureau réveillent le petit Claude un instant.
+  const scene = { phase: card.phase ?? 'nuit', weather: card.weather ?? 'clair', isLead: true }
+  const room = art(desk({ ...scene, pose: 'idle', icon: 'zzz' }), 'cover-room', 'Le petit Claude dort à son bureau, la nuit')
+  const asleep = room.src
+  const awake = svgUrl(desk({ ...scene, pose: 'done', icon: 'check' }))
+  const nap = h('div', 'cover-nap')
+  const knock = h('button', 'cover-knock')
+  knock.type = 'button'
+  knock.setAttribute('aria-label', 'Toquer au bureau du petit Claude')
+  const bubble = h('p', 'cover-bubble')
+  bubble.setAttribute('aria-live', 'polite')
+  knock.append(room)
+  nap.append(knock, bubble)
+  el.append(nap)
+  let taps = 0, timer = 0
+  knock.addEventListener('click', () => {
+    sound.unlock()
+    sound.blip(1)
+    knock.classList.remove('bounce')
+    void knock.offsetWidth
+    knock.classList.add('bounce')
+    if (++taps < 3 || timer) return
+    room.src = awake
+    bubble.textContent = 'Chut. Je réfléchis.'
+    timer = setTimeout(() => { room.src = asleep; bubble.textContent = ''; taps = 0; timer = 0 }, 2500)
+  })
+  c.cleanups.push(() => clearTimeout(timer))
   el.insertAdjacentHTML('beforeend', `
     <div class="cover-text">
       <h1 class="cover-title rv">${esc(card.title ?? META.title)}</h1>
@@ -687,6 +713,7 @@ function go(i, dir = i >= index ? 1 : -1) {
   nextBtn.querySelector('span').textContent = i === CARDS.length - 1 ? 'Revoir ↺' : 'Suivant →'
   history.replaceState(null, '', `#${i}`)
   ambient(i)
+  sound.ambience(card.weather === 'pluie' && !LOCKED.has(card.type))
   r.play().then(() => { if (!ctx.dead) { ctx.finished = true; nextBtn.classList.add('ready') } }, err => console.warn('[cinq-heures]', err))
 }
 

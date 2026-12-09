@@ -179,6 +179,15 @@ body[data-type="cover"] .ubar, body[data-type="cover"] .nav { opacity: 0; pointe
 .cover { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 22px; }
 .cover-room { width: 100%; max-width: 400px; aspect-ratio: 146 / 118; border-radius: 22px; box-shadow: 0 0 0 1px #2C3550, 0 24px 60px rgba(0, 0, 0, .55); animation: float-in 1.2s var(--ease) both; }
 @keyframes float-in { from { opacity: 0; transform: scale(.96); } }
+.cover-nap { position: relative; width: min(100%, 400px); }
+.cover-knock { display: block; width: 100%; padding: 0; border: 0; background: none; border-radius: 22px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cover-knock:focus-visible { outline: 2px solid var(--orange); outline-offset: 4px; }
+.cover-knock .cover-room { display: block; }
+.cover-knock.bounce { animation: knock .32s var(--ease); }
+@keyframes knock { 40% { transform: translateY(-6px) scale(1.015); } 70% { transform: translateY(1px); } }
+.cover-bubble { position: absolute; left: 50%; top: calc(100% - 20px); transform: translateX(-50%); margin: 0; padding: 6px 14px; border-radius: 14px; background: var(--ink); color: var(--bg); font-family: var(--serif); font-style: italic; font-size: 17px; white-space: nowrap; pointer-events: none; }
+.cover-bubble::before { content: ''; position: absolute; left: 50%; top: -6px; margin-left: -6px; border: 6px solid transparent; border-top: 0; border-bottom-color: var(--ink); }
+.cover-bubble:empty { display: none; }
 .cover-title { font-family: var(--serif); font-weight: 600; font-size: clamp(48px, 15vw, 68px); line-height: .95; margin: 0; letter-spacing: -.02em; }
 .cover-sub { font-family: var(--serif); font-style: italic; font-size: 20px; color: #c9c4bc; margin-top: 10px; max-width: 22em; }
 .cover-btn { margin-top: 22px; padding: 0 34px; min-width: 240px; }
@@ -367,6 +376,7 @@ body[data-type="cover"] .ubar, body[data-type="cover"] .nav { opacity: 0; pointe
 
 /* Écran bas (PC en paysage) : les pièces ne prennent pas toute la hauteur. */
 .desk-art, .end-room, .live-room, .cover-room { width: min(100%, 46vh); width: min(100%, 46dvh); margin-inline: auto; }
+.cover-nap { width: min(100%, 400px, 46vh); width: min(100%, 400px, 46dvh); }
 .letter-room { width: min(78%, 37dvh); }
 
 /* ---------- Le jeu prend toute la hauteur de la carte, sans défiler ---------- */
