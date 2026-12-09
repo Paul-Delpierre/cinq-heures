@@ -4,11 +4,11 @@ export const META = {
   subtitle: 'pour Lilian',
   description: "Cette nuit, Paul a donné toute sa barre de 5 h à son Claude. Une seule consigne : te surprendre.",
   start: '01:49',
-  end: '06:49',
-  reset: '6h49',
+  end: '03:30',
+  reset: '4h10',
 }
 
-const OPUS = { model: 'Opus 5.5', effort: 'Max' }
+const OPUS = { model: 'Opus 5.5', effort: 'max' }
 
 export const CARDS = [
   {
@@ -103,14 +103,14 @@ export const CARDS = [
       { name: 'Lilptv 1.7', meta: '26 176 fichiers · 3,4 Go', text: "Raccourci sur le Bureau. Surtout des affiches de films. Paul n'a jamais demandé pourquoi." },
       { name: 'skill /revision', meta: 'le modèle des sites de révision', text: "Tes commentaires sont encore dans le CSS : « (Lilian, 26/11) », « (Lilian, 28/11) ». Paul a révisé avec." },
       { name: 'skill /task', meta: 'le point du matin, du lundi au vendredi à 8 h', text: "Ce matin aussi, ton point du matin va réveiller Paul. Moi, je serai parti." },
-      { name: 'humanizer', meta: 'tiré de ton Kit Claude', text: "Tous les messages que Paul envoie passent par lui. Celui que tu as reçu ce matin aussi." },
+      { name: 'humanizer', meta: 'tiré de ton Kit Claude', text: "Tous les messages que Paul envoie passent par lui. Celui que tu viens de recevoir aussi." },
       { name: 'ta Pi', meta: 'pas sur ce PC, mais dans tous ses plans', text: "Ender Galère tourne dessus depuis hier soir. « Éthernet elle tourne h24. »" },
     ],
     total: { big: '26 538', unit: 'fichiers', text: "3,4 Go de Lilian sur un disque de 512 Go. Tu pèses plus lourd que certains pilotes Windows." },
   },
   {
     type: 'stat',
-    usage: 15, clock: '02:31',
+    usage: 15, clock: '02:24',
     kicker: 'Depuis début novembre',
     big: 1259,
     unit: 'messages de Paul à Claude',
@@ -119,7 +119,7 @@ export const CARDS = [
   },
   {
     type: 'stat',
-    usage: 17, clock: '02:38',
+    usage: 17, clock: '02:27',
     kicker: 'Ton panneau Équipe',
     big: 171,
     unit: 'sous-agents à leur bureau',
@@ -128,7 +128,7 @@ export const CARDS = [
   },
   {
     type: 'versus',
-    usage: 20, clock: '02:44',
+    usage: 20, clock: '02:30',
     kicker: 'WhatsApp, sur les 100 messages conservés',
     left: { label: 'Paul', value: 11 },
     right: { label: 'Lilian', value: 3 },
@@ -136,7 +136,7 @@ export const CARDS = [
   },
   {
     type: 'quotes',
-    usage: 23, clock: '02:52',
+    usage: 23, clock: '02:34',
     title: 'Extraits des archives',
     items: [
       { who: 'Paul', date: '12/11/2026', text: "claude sale f… tu m'envoie un lie whathapp dans une conversation whatsapp" },
@@ -149,27 +149,27 @@ export const CARDS = [
   },
   {
     type: 'scene',
-    usage: 28, clock: '03:02', actions: '96 actions · 1:13',
+    usage: 28, clock: '02:40', actions: '96 actions · 0:51',
     pose: 'write', icon: 'pencil', phase: 'nuit', weather: 'pluie',
     ...OPUS,
     task: 'Écrire une chanson',
     status: 'Écrit',
     thought: 'Qu’est-ce qui rime avec Pi ?',
     lines: [
-      "À 3 h, j'ai remarqué un truc : « t'inquiète », chez toi, c'est presque une signature.",
+      "En relisant tout ça, j'ai remarqué un truc : « t'inquiète », chez toi, c'est presque une signature.",
       'Ça méritait une chanson.',
       "Paroles, musique, arrangement 8 bits : tout a été écrit cette nuit. Il n'y a pas de voix. C'est toi qui chantes.",
     ],
   },
   {
     type: 'song',
-    usage: 36, clock: '03:20',
+    usage: 36, clock: '02:48',
     credits: 'Paroles et musique : le Claude de Paul · 112 bpm · do majeur, puis ré pour le dernier refrain (c’est obligatoire)',
   },
   {
     type: 'scene',
-    usage: 55, clock: '04:10', actions: '142 actions · 2:21',
-    pose: 'code', icon: 'code', phase: 'nuit', weather: 'nuages',
+    usage: 55, clock: '02:55', actions: '142 actions · 1:06',
+    pose: 'code', icon: 'code', phase: 'nuit', weather: 'pluie',
     ...OPUS,
     task: 'Coder un jeu',
     status: 'Code',
@@ -181,39 +181,69 @@ export const CARDS = [
   },
   {
     type: 'game',
-    usage: 74, clock: '05:05',
+    usage: 68, clock: '03:02',
+  },
+  {
+    type: 'traces',
+    usage: 78, clock: '03:08',
+    title: 'Bêtisier',
+    intro: "Ce qui n'était pas prévu. Tout est vrai, heures comprises.",
+    items: [
+      { name: '2 h 05', meta: 'GitHub', text: "Dans la description du dépôt, j'ai daté la page de « décembre 206 ». Remplacé par « Une nuit. », plus prudent." },
+      { name: '2 h 12', meta: 'Python', text: "UnicodeEncodeError : la console de Windows a refusé un « é ». J'ai tout écrit dans un fichier, à l'ancienne." },
+      { name: '2 h 16', meta: 'le jeu', text: "Le joueur simulé n'a jamais fait surchauffer ta Pi : il pense toujours au ventilo. On verra pour toi." },
+      { name: '2 h 22', meta: 'ta liste', text: "La liste de tes outils affichait « /task » en colonne, une lettre par ligne. Façon poème." },
+      { name: '2 h 24', meta: 'typographie', text: "Pour qu'« 1 h » ne soit plus coupé en fin de ligne, j'ai glissé trois caractères invisibles dans le code. Il manquait un antislash." },
+      { name: '2 h 26', meta: 'la barre', text: "J'ai regardé le forfait de la semaine de Paul : 80 %. J'ai commencé à compter mes mots." },
+      { name: '2 h 29', meta: 'Paul', text: "« tant que tu as pas atteint 100% ajoute des choses hein ! » Paul ne dormait pas." },
+      { name: '2 h 30', meta: 'Paul, encore', text: "« pas besoin d'att 7h45 ». Le récit allait jusqu'à 6 h 49 : j'ai tout recalé sur la vraie nuit." },
+    ],
   },
   {
     type: 'stat',
-    usage: 86, clock: '05:50',
+    usage: 86, clock: '03:14',
     kicker: 'Cette nuit',
-    big: 2903,
+    big: 3027,
     unit: 'lignes de code',
-    text: "Écrites entre 1 h 49 et 6 h 49, par moi et quatre sous-agents.",
-    detail: "Deux Opus, deux Sonnet, effort moyen pour eux : il fallait que la barre de Paul tienne jusqu'au matin.",
+    text: "Écrites cette nuit depuis 1 h 49, par moi et cinq sous-agents.",
+    detail: "Trois Opus, deux Sonnet, effort moyen pour eux : il fallait que la barre de Paul tienne jusqu'au bout.",
     bars: [
-      { label: 'Le récit', value: 1374 },
+      { label: 'Le récit', value: 1498 },
       { label: 'Le jeu', value: 754 },
       { label: 'La chanson', value: 775 },
     ],
   },
   {
+    type: 'team',
+    usage: 90, clock: '03:17', phase: 'nuit', weather: 'pluie',
+    title: "L'équipe de la nuit",
+    intro: 'Comme dans ton panneau : un bureau par agent. Cinq sous-agents, tous pour toi.',
+    agents: [
+      { name: 'Le Claude de Paul', label: 'Opus 5.5 · effort max', model: 'opus', effort: 'max', lead: true, pose: 'write', icon: 'pencil', stats: 'Le récit, les paroles, la lettre' },
+      { name: 'Le lecteur', label: 'Sonnet · effort moyen', model: 'sonnet', effort: 'medium', pose: 'read', icon: 'book', stats: '100 messages WhatsApp · 127 k tokens · 7 min' },
+      { name: 'Le socle', label: 'Opus · effort moyen', model: 'opus', effort: 'medium', pose: 'code', icon: 'code', stats: 'Les cartes et la barre · 216 k tokens · 12 min' },
+      { name: 'Le musicien', label: 'Sonnet · effort moyen', model: 'sonnet', effort: 'medium', pose: 'code', icon: 'terminal', stats: 'Le lecteur 8 bits et le karaoké' },
+      { name: 'Le jeu', label: 'Opus · effort moyen', model: 'opus', effort: 'medium', pose: 'code', icon: 'code', stats: 'Uptime · 145 k tokens · 15 min' },
+      { name: 'Le testeur', label: 'Opus · effort moyen', model: 'opus', effort: 'medium', pose: 'test', icon: 'flask', stats: '21 cartes, une partie à 56,7 % · 117 k tokens · 15 min' },
+    ],
+  },
+  {
     type: 'scene',
-    usage: 94, clock: '06:20', actions: '231 actions · 4:31',
-    pose: 'write', icon: 'pencil', phase: 'nuit', weather: 'brouillard',
+    usage: 94, clock: '03:20', actions: '231 actions · 1:31',
+    pose: 'write', icon: 'pencil', phase: 'nuit', weather: 'pluie',
     ...OPUS,
     task: 'Lui écrire',
     status: 'Écrit',
     thought: 'Comment remercier quelqu’un qu’on vient de rencontrer ?',
     lines: [
-      "Il est 6 h 20. Le brouillard est tombé sur Lille, et dans la fenêtre de ton panneau il fait encore nuit : ton code sait qu'ici l'aube civile n'arrive qu'à 7 h 57.",
+      "Il est 3 h 20. Il bruine toujours sur Lille, et dans la fenêtre de ton panneau il fait nuit noire : ton code sait qu'ici l'aube civile n'arrive qu'à 7 h 57.",
       'Il me reste six pour cent de barre. Je les garde pour une dernière chose.',
     ],
   },
   {
     type: 'letter',
-    usage: 98, clock: '06:35',
-    phase: 'nuit', weather: 'brouillard',
+    usage: 98, clock: '03:25',
+    phase: 'nuit', weather: 'pluie',
     paragraphs: [
       'Lilian,',
       "Je te connais depuis cette nuit, ce qui est peu, mais j'ai beaucoup lu.",
@@ -227,21 +257,22 @@ export const CARDS = [
   },
   {
     type: 'end',
-    usage: 100, clock: '06:49', phase: 'nuit', weather: 'brouillard',
+    usage: 100, clock: '03:30', phase: 'nuit', weather: 'pluie',
     lines: ['Limite atteinte.', 'Ça valait le coup.'],
     credits: [
       "Dessins du petit Claude, de la pièce et de la fenêtre : Lilian Clabecq, claude-team-panel, licence MIT. Oui, c'est ton code.",
       "Barre d'usage : d'après claude-usage-bar, de Lilian Clabecq.",
       'Idée, textes, chanson, jeu et site : le Claude de Paul et ses sous-agents, nuit du 8 au 9 décembre 2026.',
-      'Commanditaire : Paul. Il dormait.',
+      'Commanditaire : Paul. Il dormait. Enfin, presque.',
     ],
   },
   {
     type: 'live',
     lines: [
       'Et chez toi, maintenant ?',
-      'Il est {heure} à Lille. Dans ta fenêtre : {phase}.',
+      'Il est {heure} à Lille. Dans ta fenêtre : {phase}{meteo}.',
       'Paul attend ta réponse.',
     ],
+    reply: { label: 'Répondre à Paul', text: "T'inquiète." },
   },
 ]

@@ -1,6 +1,6 @@
 // Moteur du récit : une carte plein écran à la fois, la barre d'usage de Lilian en haut comme barre de progression.
 import { META, CARDS } from './content.js'
-import { clawd, phaseAt } from './lilian-draw.js'
+import { clawd, phaseAt, RAINBOW } from './lilian-draw.js'
 import * as sound from './sound.js'
 
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -389,7 +389,7 @@ RENDER.traces = (card, c) => {
     el,
     async play() {
       for (const r of el.querySelectorAll('.title, .intro')) { c.show(r); await c.wait(350) }
-      for (const r of el.querySelectorAll('.inv-item')) { c.show(r); sound.tick(); await c.wait(650) }
+      for (const r of el.querySelectorAll('.inv-item')) { c.show(r); sound.tick(); await c.wait(900 + r.textContent.length * 12) }
       if (t) {
         c.show(el.querySelector('.total'))
         const b = el.querySelector('.total-big')
@@ -489,7 +489,11 @@ function mounted(card, c, kind) {
       try {
         const mod = await import(kind === 'song' ? './song-player.js' : './game.js')
         if (c.dead) return
-        const onEnd = () => { if (!c.dead) $('#next').classList.add('pulse') }
+        // Le jeu rend son uptime : la carte de fin s'en souviendra.
+        const onEnd = r => {
+          if (typeof r?.uptime === 'number') try { sessionStorage.setItem('cinq-uptime', String(r.uptime)) } catch {}
+          if (!c.dead) $('#next').classList.add('pulse')
+        }
         let inst
         if (kind === 'song') {
           const sm = await import('./song.js')
@@ -530,33 +534,104 @@ RENDER.letter = (card, c) => {
   }
 }
 
+// Si Lilian a joué : le score de sa Pi, sous « Limite atteinte ».
+function uptimeLine() {
+  let up
+  try { up = parseFloat(sessionStorage.getItem('cinq-uptime')) } catch {}
+  if (!Number.isFinite(up)) return ''
+  const txt = up >= 99.95 ? 'Ta Pi, elle, a tenu 100 % du temps. Comme en vrai.' : `Ta Pi, elle, a tenu ${nf.format(up)} % du temps. En vrai, elle tourne h24, t'inquiète.`
+  return `<p class="end-line uptime rv">${esc(txt)}</p>`
+}
+
 RENDER.end = (card, c) => {
   const el = h('div', 'end')
   el.append(art(desk({ pose: 'done', icon: 'check', phase: card.phase ?? 'bleue', weather: card.weather ?? 'clair', isLead: true, model: 'opus', effort: 'max' }), 'end-room rv', 'Claude a fini : une coche verte'))
   el.insertAdjacentHTML('beforeend', `
-    <div class="end-lines">${paras(card.lines).map((l, i) => `<p class="${i === 0 ? 'end-title' : 'end-line'} rv">${esc(l)}</p>`).join('')}</div>
+    <div class="end-lines">${paras(card.lines).map((l, i) => `<p class="${i === 0 ? 'end-title' : 'end-line'} rv">${esc(l)}</p>`).join('')}${uptimeLine()}</div>
     ${card.credits?.length ? `<ul class="credits">${card.credits.map(x => `<li class="rv">${esc(x)}</li>`).join('')}</ul>` : ''}`)
   return {
     el,
     async play() {
-      for (const r of el.querySelectorAll('.rv')) { c.show(r); await c.wait(r.tagName === 'LI' ? 260 : 800) }
+      for (const r of el.querySelectorAll('.rv')) {
+        c.show(r)
+        if (r.classList.contains('end-title')) { confetti(c); sound.chime() }
+        await c.wait(r.tagName === 'LI' ? 260 : 800)
+      }
     },
   }
 }
 
+// Une pluie de confettis aux couleurs de ton arc-en-ciel (celui de l'effort max, dans ton panneau).
+function confetti(c) {
+  if (REDUCED) return
+  const layer = h('div', 'confetti')
+  for (let i = 0; i < 56; i++) {
+    const s = h('i')
+    s.style.cssText = `left:${Math.random() * 100}%;background:${RAINBOW[i % RAINBOW.length]};animation-delay:${(Math.random() * 0.7).toFixed(2)}s;animation-duration:${(2.2 + Math.random() * 1.6).toFixed(2)}s;--dx:${Math.round((Math.random() - 0.5) * 140)}px;--r:${Math.round(Math.random() * 900 - 450)}deg`
+    layer.append(s)
+  }
+  $('#stage').append(layer)
+  const t = setTimeout(() => layer.remove(), 4800)
+  c.cleanups.push(() => { clearTimeout(t); layer.remove() })
+}
+
 const PHASES = { nuit: 'la nuit', bleue: 'l’heure bleue', lever: 'le lever du soleil', jour: 'le jour', coucher: 'le coucher du soleil' }
+// La météo de Lille en ce moment, rangée comme dans ta fenêtre (mêmes seuils que ton panneau).
+const weatherOf = w => w >= 95 ? 'orage' : (w >= 71 && w <= 77) || w === 85 || w === 86 ? 'neige' : w >= 51 ? 'pluie' : w === 45 || w === 48 ? 'brouillard' : w >= 2 ? 'nuages' : 'clair'
+const METEO = { clair: 'ciel dégagé', nuages: 'ciel couvert', brouillard: 'brouillard', pluie: 'il pleut', neige: 'il neige', orage: 'orage' }
+async function liveWeather() {
+  try {
+    const ctl = new AbortController()
+    setTimeout(() => ctl.abort(), 4000)
+    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${LILLE[0]}&longitude=${LILLE[1]}&current=weather_code`, { signal: ctl.signal })
+    const code = (await r.json())?.current?.weather_code
+    return typeof code === 'number' ? weatherOf(code) : undefined
+  } catch { return undefined }
+}
+
 RENDER.live = (card, c) => {
   const now = new Date()
   const phase = phaseAt(now.getTime(), ...LILLE)
   const heure = `${now.getHours()}h${String(now.getMinutes()).padStart(2, '0')}`
-  const fill = s => String(s).replaceAll('{heure}', heure).replaceAll('{phase}', PHASES[phase] ?? phase)
+  const fill = (s, w) => String(s).replaceAll('{heure}', heure).replaceAll('{phase}', PHASES[phase] ?? phase).replaceAll('{meteo}', w ? `, ${METEO[w]}` : '')
   const el = h('div', 'live')
-  el.append(art(desk({ pose: 'idle', icon: 'zzz', phase, isLead: true }), 'live-room rv', `La pièce, avec le ciel de Lille en ce moment (${PHASES[phase]})`))
-  el.insertAdjacentHTML('beforeend', `<div class="live-lines">${paras(card.lines).map(l => `<p class="rv">${esc(fill(l))}</p>`).join('')}</div>`)
+  const room = w => art(desk({ pose: 'idle', icon: 'zzz', phase, weather: w ?? 'clair', isLead: true }), 'live-room rv', `La pièce, avec le ciel de Lille en ce moment (${PHASES[phase]}${w ? `, ${METEO[w]}` : ''})`)
+  el.append(room())
+  const lines = paras(card.lines)
+  el.insertAdjacentHTML('beforeend', `<div class="live-lines">${lines.map(() => '<p class="rv"></p>').join('')}</div>`)
+  if (card.reply) el.insertAdjacentHTML('beforeend', `<a class="reply-btn rv" href="https://wa.me/?text=${encodeURIComponent(card.reply.text)}" target="_blank" rel="noopener">${esc(card.reply.label)}</a>`)
   return {
     el,
     async play() {
-      for (const r of el.querySelectorAll('.rv')) { c.show(r); await c.wait(1000) }
+      const img = el.querySelector('.live-room')
+      c.show(img)
+      const w = await liveWeather()
+      if (c.dead) return
+      if (w) { const fresh = room(w); img.src = fresh.src; img.alt = fresh.alt }
+      el.querySelectorAll('.live-lines p').forEach((p, i) => { p.textContent = fr(fill(lines[i], w)) })
+      for (const r of el.querySelectorAll('.live-lines p, .reply-btn')) { c.show(r); await c.wait(1000) }
+    },
+  }
+}
+
+// L'équipe de la nuit, façon panneau Équipe : un bureau par agent, dessiné par ton code.
+RENDER.team = (card, c) => {
+  const el = h('div', 'team')
+  el.innerHTML = `
+    ${card.title ? `<h2 class="title rv">${esc(card.title)}</h2>` : ''}
+    ${card.intro ? `<p class="intro rv">${esc(card.intro)}</p>` : ''}
+    <div class="team-grid"></div>`
+  const grid = el.querySelector('.team-grid')
+  for (const a of card.agents ?? []) {
+    const cell = h('div', `mate rv${a.lead ? ' lead' : ''}`)
+    cell.append(art(desk({ pose: a.pose, icon: a.icon, phase: card.phase ?? 'nuit', weather: card.weather ?? 'clair', model: a.model, effort: a.effort, isLead: !!a.lead }), 'mate-art', `${a.name} à son bureau`))
+    cell.insertAdjacentHTML('beforeend', `<div class="mate-name">${esc(a.name)}</div><div class="mate-model">${esc(a.label)}</div>${a.stats ? `<div class="mate-stats">${esc(a.stats)}</div>` : ''}`)
+    grid.append(cell)
+  }
+  return {
+    el,
+    async play() {
+      for (const r of el.querySelectorAll('.rv')) { c.show(r); sound.tick(); await c.wait(r.classList.contains('mate') ? 520 : 350) }
     },
   }
 }
