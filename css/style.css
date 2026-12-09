@@ -428,3 +428,7 @@ body[data-type="cover"] .ubar, body[data-type="cover"] .nav { opacity: 0; pointe
 .lyrics h3 { margin: 0 0 6px; font: 500 13px/1 'JetBrains Mono', monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--orange); }
 .lyrics p { margin: 0; font: 400 19px/1.45 var(--serif); color: var(--ink); }
 .lyrics .again p { color: var(--mut); }
+/* Le Claude principal prend toute la largeur : dessin à gauche, texte à droite */
+.mate.lead { grid-column: 1 / -1; display: grid; grid-template-columns: 46% 1fr; column-gap: 12px; align-items: center; }
+.mate.lead .mate-art { grid-row: 1 / span 3; }
+.mate.lead .mate-name { margin-top: 0; }
