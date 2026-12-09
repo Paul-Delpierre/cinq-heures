@@ -1,0 +1,79 @@
+// Petits sons d'interface synthétisés en WebAudio : discrets, et tous coupés par le bouton muet.
+const KEY = 'cinq-heures-muet'
+let ctx = null
+let muted = false
+try { muted = localStorage.getItem(KEY) === '1' } catch {}
+
+// Crée ou réveille l'AudioContext partagé : à appeler dans un geste de l'utilisateur.
+export function unlock() {
+  const AC = window.AudioContext || window.webkitAudioContext
+  if (!AC) return null
+  if (!ctx) ctx = new AC()
+  if (ctx.state === 'suspended') ctx.resume().catch(() => {})
+  return ctx
+}
+
+export const audio = () => ctx
+export const isMuted = () => muted
+
+export function setMuted(m) {
+  muted = m
+  try { localStorage.setItem(KEY, m ? '1' : '0') } catch {}
+  document.documentElement.dataset.muted = m ? '1' : '0'
+  // Les modules (chanson, jeu) peuvent écouter cet évènement s'ils veulent suivre le bouton.
+  window.dispatchEvent(new CustomEvent('cinq-heures:muet', { detail: { muted: m } }))
+}
+document.documentElement.dataset.muted = muted ? '1' : '0'
+
+const ready = () => !muted && ctx && ctx.state === 'running'
+
+function tone(freq, to, dur, gain, type = 'sine', delay = 0) {
+  const t = ctx.currentTime + delay
+  const o = ctx.createOscillator()
+  const g = ctx.createGain()
+  o.type = type
+  o.frequency.setValueAtTime(freq, t)
+  if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur)
+  g.gain.setValueAtTime(0.0001, t)
+  g.gain.exponentialRampToValueAtTime(gain, t + 0.012)
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur)
+  o.connect(g).connect(ctx.destination)
+  o.start(t)
+  o.stop(t + dur + 0.02)
+}
+
+// Suivant : une note qui monte ; précédent : une note qui descend.
+export function blip(dir = 1) {
+  if (!ready()) return
+  if (dir > 0) tone(620, 930, 0.11, 0.045)
+  else tone(560, 380, 0.11, 0.04)
+}
+
+let noise = null
+// Une touche de clavier : un souffle très court, filtré, à hauteur variable.
+export function tick() {
+  if (!ready()) return
+  if (!noise) {
+    noise = ctx.createBuffer(1, Math.round(ctx.sampleRate * 0.03), ctx.sampleRate)
+    const d = noise.getChannelData(0)
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3
+  }
+  const t = ctx.currentTime
+  const s = ctx.createBufferSource()
+  const f = ctx.createBiquadFilter()
+  const g = ctx.createGain()
+  s.buffer = noise
+  f.type = 'bandpass'
+  f.frequency.value = 2200 + Math.random() * 1600
+  f.Q.value = 1.2
+  g.gain.value = 0.05
+  s.connect(f).connect(g).connect(ctx.destination)
+  s.start(t)
+}
+
+// Un chiffre qui arrive à sa valeur : deux notes douces.
+export function chime() {
+  if (!ready()) return
+  tone(784, 0, 0.35, 0.03, 'triangle')
+  tone(1175, 0, 0.45, 0.022, 'triangle', 0.07)
+}
