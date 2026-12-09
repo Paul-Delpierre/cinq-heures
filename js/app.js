@@ -526,6 +526,7 @@ function mounted(card, c, kind) {
           const song = sm.song ?? sm.SONG ?? sm.default
           if (c.dead) return
           inst = await mod.mount(box, { song, audio: sound.audio(), onEnd })
+          if (!c.dead) lyricsSheet(el, mod.compile(song).lines)
         } else {
           inst = mod.mount(box, { audio: sound.audio(), onEnd })
         }
@@ -539,6 +540,33 @@ function mounted(card, c, kind) {
       }
     },
   }
+}
+// Bouton « Paroles » sous la chanson : toutes les paroles, rangées par partie.
+function lyricsSheet(el, lines) {
+  const parts = []
+  for (const l of lines) {
+    const text = l.syl.map(s => s.text + (s.join ? '' : ' ')).join('').trim()
+    if (!text) continue
+    if (parts.at(-1)?.name !== l.sec) parts.push({ name: l.sec, lines: [] })
+    parts.at(-1).lines.push(text)
+  }
+  const seen = new Set()
+  const btn = h('button', 'lyrics-btn', 'Paroles')
+  btn.type = 'button'
+  btn.setAttribute('aria-expanded', 'false')
+  const sheet = h('div', 'lyrics')
+  sheet.hidden = true
+  sheet.innerHTML = parts.map(p => {
+    const again = seen.has(p.name)
+    seen.add(p.name)
+    return `<section${again ? ' class="again"' : ''}><h3>${esc(p.name)}</h3>${p.lines.map(x => `<p>${esc(x)}</p>`).join('')}</section>`
+  }).join('')
+  btn.addEventListener('click', () => {
+    sheet.hidden = !sheet.hidden
+    btn.setAttribute('aria-expanded', String(!sheet.hidden))
+    if (!sheet.hidden) sheet.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'start' })
+  })
+  el.append(btn, sheet)
 }
 RENDER.song = (card, c) => mounted(card, c, 'song')
 RENDER.game = (card, c) => mounted(card, c, 'game')
@@ -714,6 +742,7 @@ function go(i, dir = i >= index ? 1 : -1) {
   history.replaceState(null, '', `#${i}`)
   ambient(i)
   sound.ambience(card.weather === 'pluie' && !LOCKED.has(card.type))
+  sound.musicBox(card.type === 'letter')
   r.play().then(() => { if (!ctx.dead) { ctx.finished = true; nextBtn.classList.add('ready') } }, err => console.warn('[cinq-heures]', err))
 }
 

@@ -420,3 +420,11 @@ body[data-type="cover"] .ubar, body[data-type="cover"] .nav { opacity: 0; pointe
 .mate.lead .mate-name { color: var(--orange); }
 .mate-model { color: var(--mut); font-size: 13px; }
 .mate-stats { margin-top: 3px; color: #cdc8c0; font-size: 13px; line-height: 1.35; }
+
+/* Paroles de la chanson, dépliables sous les crédits. */
+.lyrics-btn { display: block; margin: 6px auto 0; min-height: 44px; padding: 0 16px; background: none; border: 0; color: var(--orange); font: 15px/1 'JetBrains Mono', monospace; letter-spacing: .08em; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.lyrics { padding: 8px 4px 12px; scroll-margin-top: 12px; }
+.lyrics section { margin-top: 18px; }
+.lyrics h3 { margin: 0 0 6px; font: 500 13px/1 'JetBrains Mono', monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--orange); }
+.lyrics p { margin: 0; font: 400 19px/1.45 var(--serif); color: var(--ink); }
+.lyrics .again p { color: var(--mut); }
